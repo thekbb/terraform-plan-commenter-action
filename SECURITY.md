@@ -28,18 +28,17 @@ This action:
   Do not populate them from untrusted input such as PR content, comments,
   or manually entered dispatch fields without validation.
 
-For stricter environments, pin to a full SHA:
-
-```yaml
-uses: thekbb/terraform-plan-commenter-action@<full-commit-sha>
-```
+Use a release tag with a GitHub Actions dependency lockfile in the repository
+that runs your workflow. The lockfile records the exact commits and source
+repository identities for this action and its nested actions. Review lockfile
+changes as part of dependency updates. [Workflow lockfile setup](README.md#update-strategy)
 
 ## Trust Model & Limits
 
 This repo ships a composite action with a checked-in JavaScript runtime compiled
-from TypeScript. The release story is based on signed release tags, generated
-runtime provenance, immutable GitHub releases, and consumer pinning to a full
-commit SHA.
+from TypeScript. Releases use signed tags, generated runtime provenance, and
+immutable GitHub releases. Consumers can lock the reviewed release commit in
+their own workflow dependency lockfile.
 
 Use this action only if you are comfortable posting Terraform plan output back
 to GitHub as a PR comment.
@@ -63,10 +62,9 @@ Do not use this action if:
 
 - your plan output may reveal operational detail you do not want in PR comments
 - you need provenance covering Terraform, providers, modules, or nested actions
-- you would need to rely on `pull_request_target` for untrusted fork PRs
+- you would need to run untrusted pull request code with `pull_request_target`
 
-For fork PRs, prefer `pull_request`, not `pull_request_target`. Do not switch
-to `pull_request_target` just to get comment permissions for untrusted forks.
+Use `pull_request` to run plans for trusted pull request code.
 Keep `init-args` and `plan-args` limited to trusted, repo-controlled values.
 
 `verify-release.sh` checks that the release tag is signed, that it resolves to

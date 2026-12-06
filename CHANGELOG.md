@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Lock direct and transitive action dependencies in all seven GitHub Actions
+  workflows. End-to-end tests load the composite action from the workflow's
+  commit so its dependencies are covered too.
+- Update the README and security policy to recommend release tags with a
+  workflow dependency lockfile. Document lockfile setup and Dependabot updates.
+- Update CI actions to CodeQL v4.39.0, `actions/setup-node` v7.1.0,
+  Codecov v7.1.1, `reviewdog/action-actionlint` v1.83.0, and `zizmor-action` v0.8.1.
+- Update the `typescript-eslint` development dependency to 8.69.0.
+
 ### Fixed
 
 - Stop release preparation early when `RELEASE_PREP_PAT` is missing instead of
