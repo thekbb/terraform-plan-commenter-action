@@ -65,6 +65,45 @@ On same-repo pull requests, these tests leave one stable comment per scenario:
 Each comment identifies itself as an automated end-to-end test artifact and is
 expected to be updated by later runs of the same scenario.
 
+## Updating Workflow Dependencies
+
+Use exact semantic version tags (for example, `actions/checkout@v7.0.1`) in
+workflow `uses:` references. GitHub runs the commits recorded in
+`.github/workflows/actions.lock`, including transitive action dependencies.
+Keep SHA pins in the published composite `action.yml`: this repository's
+workflow lockfile does not protect consumers of that action. The end-to-end
+workflow uses `$/.` to run the root composite action at the workflow's commit and
+include its dependencies in the lockfile.
+
+Install the GitHub CLI extension with an authenticated `gh`:
+
+```bash
+gh extension install github/gh-actions-lock --pin v0.5.1
+```
+
+After adding, removing, or changing workflows or composite action dependencies,
+regenerate and verify the lockfile from the repository root:
+
+```bash
+gh actions-lock
+gh actions-lock --verify
+```
+
+Review and commit the generated lockfile with the changes. The generator
+preserves SHA pins in the published composite `action.yml`.
+`gh actions-lock --verify-local` provides an offline coverage check, while
+`--verify` also verifies the locked commits against upstream repositories.
+GitHub validates locked dependencies at runtime. The **Require lockfile** policy
+blocks targeted workflows that have no entry in the lockfile. Dependabot updates
+versions and lockfile entries together for onboarded workflows.
+For local security checks, use zizmor 1.32.0
+or newer for lockfile support; zizmor-action v0.8.1 includes that version.
+For local workflow linting, use [kjanat/actionlint](https://github.com/kjanat/actionlint)
+v1.17.0, matching reviewdog/action-actionlint v1.83.0, for `$/` syntax support.
+
+See GitHub's [workflow lockfile documentation](https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies)
+for details.
+
 ## Making Changes
 
 1. Fork the repository

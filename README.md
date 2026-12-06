@@ -17,8 +17,8 @@ comment get a summary and a link to the workflow logs instead.
 ## Usage
 
 This example uses AWS OIDC. Replace the role and region with your own, or use
-your provider's authentication step. Replace `<full-commit-sha>` with the
-reviewed release commit you want to run.
+your provider's authentication step. Use a [workflow dependency lockfile](#update-strategy)
+to pin the actions in this workflow to reviewed commits.
 
 Commit `.terraform.lock.hcl` before using `-lockfile=readonly`. The runner needs
 access to your backend, providers, modules, and the infrastructure being planned.
@@ -52,7 +52,7 @@ jobs:
           role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/my-role
           aws-region: us-east-2
 
-      - uses: thekbb/terraform-plan-commenter-action@<full-commit-sha> # v2.0.0
+      - uses: thekbb/terraform-plan-commenter-action@v2.1.1
         with:
           terraform-version: '1.14.3'
           init-args: '-lockfile=readonly'
@@ -77,12 +77,9 @@ resource names, identifiers, and other operational details can still appear.
 Keep `init-args`, `plan-args`, and `COMMENT_NOTE` workflow-controlled. Do not
 fill them from PR titles, descriptions, comments, or other untrusted input.
 
-Use `pull_request`, not `pull_request_target`, for these examples. Fork PRs
-normally receive a read-only token and no repository secrets, so this workflow
-cannot generally plan and post comments for them. Do not switch to
-`pull_request_target` just to get credentials or comment permissions for
-untrusted code. See [GitHub's fork workflow restrictions][fork-workflows] and
-[SECURITY.md](SECURITY.md) for the trust limits.
+Run these examples on `pull_request` with trusted Terraform code. Avoid
+`pull_request_target` for jobs that execute untrusted pull request code.
+[Security policy](SECURITY.md)
 
 ### Supported runners
 
@@ -130,8 +127,7 @@ not a successful no-change plan.
 
 ## Examples
 
-These snippets use release tags to keep them readable. Use full commit SHAs
-for third-party actions in production; see [Update Strategy](#update-strategy).
+Use the release tags shown here with a [workflow dependency lockfile](#update-strategy).
 
 ### Subdirectory / Monorepo
 
@@ -314,8 +310,7 @@ populate it from untrusted pull-request content.
 
 Comments are posted only for `pull_request` events after a recorded plan exit
 code of `0`, `1`, or `2`. Check the setup, init, and plan steps first, then check
-the token's PR permissions. Fork restrictions still apply even if the workflow
-requests `pull-requests: write`.
+that GitHub granted the job token `pull-requests: write`.
 
 An authenticated-author lookup failure stops commenting. The action does not
 fall back to matching arbitrary bot comments.
@@ -345,15 +340,24 @@ file needs updating. Update and review it locally, then commit it.
 
 ## Update Strategy
 
-Use a full 40-character commit SHA for an immutable action reference. Keep the
-release tag in a trailing comment so you can see what the SHA refers to. This
-also applies to checkout and credential actions. See [GitHub's secure use reference][secure-use].
+Use release tags in your workflow and commit a GitHub Actions dependency lockfile
+at `.github/workflows/actions.lock` in the repository that runs it. GitHub runs
+the exact commits in that file for this action, its nested actions, and other
+actions in the workflow, including checkout and credential setup.
 
-Use a release-specific tag such as `@v2.0.0` if you prefer a readable release
-reference. A major tag such as `@v2` moves with releases; it is not immutable.
-See [GitHub's release and tag guidance][immutable-releases].
+From your repository root, run these commands with an authenticated GitHub CLI.
 
-Dependabot can propose updates to action references, including SHA pins:
+```bash
+gh extension install github/gh-actions-lock
+gh actions-lock
+```
+
+Review and commit the generated lockfile with your workflow changes. Run
+`gh actions-lock` again when you add a workflow or change an action reference.
+[GitHub's workflow lockfile guide][workflow-lockfiles]
+
+This Dependabot configuration updates action versions and lockfile entries in
+the same pull request for workflows already in the lockfile.
 
 ```yaml
 # .github/dependabot.yml
@@ -398,8 +402,6 @@ safe. See [SECURITY.md](SECURITY.md) for the verification policy and limits.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, generated runtime
 checks, and the [release procedure](CONTRIBUTING.md#releases).
 
-[fork-workflows]: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflows-in-forked-repositories
 [tf-workspace]: https://developer.hashicorp.com/terraform/cli/config/environment-variables#tf_workspace
-[secure-use]: https://docs.github.com/en/actions/reference/security/secure-use
-[immutable-releases]: https://docs.github.com/en/actions/how-tos/create-and-publish-actions/using-immutable-releases-and-tags-to-manage-your-actions-releases
+[workflow-lockfiles]: https://docs.github.com/en/actions/how-tos/secure-your-work/lock-workflow-dependencies
 [gh-attestation]: https://cli.github.com/manual/gh_attestation_verify

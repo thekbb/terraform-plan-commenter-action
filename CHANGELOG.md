@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Use exact semantic version tags for workflow actions with a generated lockfile
+  that pins direct and transitive dependencies at runtime
+- Update reviewdog/action-actionlint to v1.83.0 and zizmor-action to v0.8.1
+  for lockfile support
+
 ### Fixed
 
 - Stop release preparation early when `RELEASE_PREP_PAT` is missing instead of
