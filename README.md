@@ -52,7 +52,7 @@ jobs:
           role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/my-role
           aws-region: us-east-2
 
-      - uses: thekbb/terraform-plan-commenter-action@v2.1.1
+      - uses: thekbb/terraform-plan-commenter-action@v2.1.2
         with:
           terraform-version: '1.14.3'
           init-args: '-lockfile=readonly'
@@ -132,7 +132,7 @@ Use the release tags shown here with a [workflow dependency lockfile](#update-st
 ### Subdirectory / Monorepo
 
 ```yaml
-- uses: thekbb/terraform-plan-commenter-action@v2.1.1
+- uses: thekbb/terraform-plan-commenter-action@v2.1.2
   with:
     terraform-version: '1.14.3'
     working-directory: 'infrastructure/'
@@ -142,7 +142,7 @@ Use the release tags shown here with a [workflow dependency lockfile](#update-st
 ### Var Files
 
 ```yaml
-- uses: thekbb/terraform-plan-commenter-action@v2.1.1
+- uses: thekbb/terraform-plan-commenter-action@v2.1.2
   with:
     terraform-version: '1.14.3'
     init-args: '-lockfile=readonly'
@@ -161,7 +161,7 @@ itself.
     terraform_version: '1.14.3'
     terraform_wrapper: false
 
-- uses: thekbb/terraform-plan-commenter-action@v2.1.1
+- uses: thekbb/terraform-plan-commenter-action@v2.1.2
   with:
     setup-terraform: 'false'
     init-args: '-lockfile=readonly'
@@ -172,7 +172,7 @@ Skipping setup does not skip `terraform init`.
 ### Colorblind-Friendly Theme
 
 ```yaml
-- uses: thekbb/terraform-plan-commenter-action@v2.1.1
+- uses: thekbb/terraform-plan-commenter-action@v2.1.2
   with:
     terraform-version: '1.14.3'
     init-args: '-lockfile=readonly'
@@ -197,7 +197,7 @@ uses it during initialization and planning. This selects a workspace; it does
 not create one. See [Terraform's `TF_WORKSPACE` documentation][tf-workspace].
 
 ```yaml
-- uses: thekbb/terraform-plan-commenter-action@v2.1.1
+- uses: thekbb/terraform-plan-commenter-action@v2.1.2
   env:
     TF_WORKSPACE: staging
   with:
@@ -236,7 +236,7 @@ plan:
         role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/terraform-${{ matrix.workspace }}
         aws-region: us-east-2
 
-    - uses: thekbb/terraform-plan-commenter-action@v2.1.1
+    - uses: thekbb/terraform-plan-commenter-action@v2.1.2
       env:
         TF_WORKSPACE: ${{ matrix.workspace }}
       with:
